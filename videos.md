@@ -12,3 +12,9 @@
 
 ## Créer un mur arrondi
 [videos/Mur_arrondi.gif](videos/Mur_arrondi.gif)
+
+## Placer un symbole électrique
+[videos/Placer_un_symbole_électrique.gif](videos/Placer_un_symbole_électrique.gif)
+
+## Placer des lumières et boutons dans une pièce
+[videos/Pose_de_circuit_lumiere_automatique.webm](videos/Pose_de_circuit_lumiere_automatique.webm)

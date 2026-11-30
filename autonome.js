@@ -594,21 +594,25 @@ function mdEnHtml(texte) {
 })();
 /* vidéos : videos.md à côté de la page — une vidéo par titre « ## », son explication dessous, et le lien de la vidéo
  * (YouTube…, ou un fichier du dossier videos/) ; le bouton « 🎬 Vidéos » n'apparaît que s'il y en a */
-/* gifs : s'affichent dans une fenêtre au centre de l'écran ; un clic à côté (ou Échap) ferme la fenêtre
- * et ramène à la liste des vidéos, qui est restée ouverte dessous */
+/* gifs et vidéos .webm : s'affichent dans une fenêtre au centre de l'écran ; un clic à côté (ou Échap)
+ * ferme la fenêtre et ramène à la liste des vidéos, qui est restée ouverte dessous.
+ * Un .webm a ses propres commandes (pause, reprise, barre de progression). */
 function estGif(lien) {
   return /\.gif([?#].*)?$/i.test(String(lien || ""));
 }
-function ouvrirGif(src, titre) {
-  if (document.getElementById("gif-fond")) return;
-  const style = document.getElementById("gif-style") || document.head.appendChild(h("style", { id: "gif-style" }));
+function estWebm(lien) {
+  return /\.webm([?#].*)?$/i.test(String(lien || ""));
+}
+function ouvrirMedia(src, titre) {
+  if (document.getElementById("media-fond")) return;
+  const style = document.getElementById("media-style") || document.head.appendChild(h("style", { id: "media-style" }));
   style.textContent =
-    "#gif-fond{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.75);cursor:pointer}" +
-    "#gif-fond .gif-fenetre{background:#fff;padding:8px;border-radius:8px;max-width:92vw;max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.5);cursor:default}" +
-    "#gif-fond img{display:block;max-width:100%;max-height:calc(92vh - 16px)}";
+    "#media-fond{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.75);cursor:pointer}" +
+    "#media-fond .media-fenetre{background:#fff;padding:8px;border-radius:8px;max-width:92vw;max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.5);cursor:default}" +
+    "#media-fond img,#media-fond video{display:block;max-width:100%;max-height:calc(92vh - 16px)}";
   const fermer = () => {
     document.removeEventListener("keydown", surTouche, true);
-    fond.remove();
+    fond.remove(); // retire aussi la vidéo : la lecture s'arrête
   };
   const surTouche = e => {
     if (e.key === "Escape") {
@@ -616,8 +620,11 @@ function ouvrirGif(src, titre) {
       fermer();
     }
   };
-  const img = h("img", { src, alt: titre || "" });
-  const fond = h("div", { id: "gif-fond", onclick: e => e.target === fond && fermer() }, h("div", { class: "gif-fenetre" }, img));
+  const media = estWebm(src)
+    ? h("video", { src, controls: true, autoplay: true, loop: true, muted: true, playsinline: true, "aria-label": titre || "" })
+    : h("img", { src, alt: titre || "" });
+  if (estWebm(src)) media.muted = true; // nécessaire pour que le démarrage automatique soit autorisé
+  const fond = h("div", { id: "media-fond", onclick: e => e.target === fond && fermer() }, h("div", { class: "media-fenetre" }, media));
   document.addEventListener("keydown", surTouche, true);
   document.body.appendChild(fond);
 }
@@ -665,8 +672,10 @@ function lireVideos(texte) {
             { class: "video-titre" },
             h("h3", {}, v.titre),
             estGif(v.lien)
-              ? h("button", { class: "btn principal petit", onclick: () => ouvrirGif(v.lien, v.titre) }, "🖼 Voir le gif")
-              : h("button", { class: "btn principal petit", onclick: () => window.open(v.lien, "_blank", "noopener") }, "▶ Regarder la vidéo")
+              ? h("button", { class: "btn principal petit", onclick: () => ouvrirMedia(v.lien, v.titre) }, "🖼 Voir le gif")
+              : estWebm(v.lien)
+                ? h("button", { class: "btn principal petit", onclick: () => ouvrirMedia(v.lien, v.titre) }, "▶ Regarder la vidéo")
+                : h("button", { class: "btn principal petit", onclick: () => window.open(v.lien, "_blank", "noopener") }, "▶ Regarder la vidéo")
           ),
           expl
         );
