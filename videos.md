@@ -8,3 +8,7 @@
  
 ## Reconnaissance des murs depuis un croquis
 [https://www.youtube.com/watch?v=hi5QP1ouHPE](https://www.youtube.com/watch?v=hi5QP1ouHPE)
+
+
+## Créer un mur arrondi
+[videos/Mur_arrondi.gif](videos/Mur_arrondi.gif)

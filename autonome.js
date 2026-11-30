@@ -594,6 +594,33 @@ function mdEnHtml(texte) {
 })();
 /* vidéos : videos.md à côté de la page — une vidéo par titre « ## », son explication dessous, et le lien de la vidéo
  * (YouTube…, ou un fichier du dossier videos/) ; le bouton « 🎬 Vidéos » n'apparaît que s'il y en a */
+/* gifs : s'affichent dans une fenêtre au centre de l'écran ; un clic à côté (ou Échap) ferme la fenêtre
+ * et ramène à la liste des vidéos, qui est restée ouverte dessous */
+function estGif(lien) {
+  return /\.gif([?#].*)?$/i.test(String(lien || ""));
+}
+function ouvrirGif(src, titre) {
+  if (document.getElementById("gif-fond")) return;
+  const style = document.getElementById("gif-style") || document.head.appendChild(h("style", { id: "gif-style" }));
+  style.textContent =
+    "#gif-fond{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.75);cursor:pointer}" +
+    "#gif-fond .gif-fenetre{background:#fff;padding:8px;border-radius:8px;max-width:92vw;max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.5);cursor:default}" +
+    "#gif-fond img{display:block;max-width:100%;max-height:calc(92vh - 16px)}";
+  const fermer = () => {
+    document.removeEventListener("keydown", surTouche, true);
+    fond.remove();
+  };
+  const surTouche = e => {
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      fermer();
+    }
+  };
+  const img = h("img", { src, alt: titre || "" });
+  const fond = h("div", { id: "gif-fond", onclick: e => e.target === fond && fermer() }, h("div", { class: "gif-fenetre" }, img));
+  document.addEventListener("keydown", surTouche, true);
+  document.body.appendChild(fond);
+}
 function lireVideos(texte) {
   return String(texte || "")
     .split(/^##\s+/m)
@@ -637,7 +664,9 @@ function lireVideos(texte) {
             "div",
             { class: "video-titre" },
             h("h3", {}, v.titre),
-            h("button", { class: "btn principal petit", onclick: () => window.open(v.lien, "_blank", "noopener") }, "▶ Regarder la vidéo")
+            estGif(v.lien)
+              ? h("button", { class: "btn principal petit", onclick: () => ouvrirGif(v.lien, v.titre) }, "🖼 Voir le gif")
+              : h("button", { class: "btn principal petit", onclick: () => window.open(v.lien, "_blank", "noopener") }, "▶ Regarder la vidéo")
           ),
           expl
         );
