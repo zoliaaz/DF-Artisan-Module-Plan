@@ -2008,7 +2008,7 @@ async function sectionPlans(zone, arg) {
   zone.append(fiche);
   fiche.append(
     entetePage(
-      h("span", {}, "Plans électriques ", h("span", { class: "puce-beta" }, "BÊTA")),
+      h("span", {}, "Liste des plans  ", h("span", { class: "puce-beta" }, "BÊTA")),
       h("button", { class: "btn principal", onclick: () => nouveauPlan({}, !PLANS_AUTONOMES).catch(erreur) }, "+ Nouveau plan"),
       ...(PLANS_AUTONOMES
         ? [boutonAlerteSauvegarde()]
