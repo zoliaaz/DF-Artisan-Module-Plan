@@ -1385,3 +1385,67 @@ table.resultats.achats-materiel td input { padding: 2px 6px; height: auto; min-h
 .aide-plan-zone .cache-aide { display: none; }
 .palette-couleurs { position: fixed; z-index: 3000; background: var(--panneau); border: 1px solid var(--bord); border-radius: 8px;
   box-shadow: 0 6px 20px rgba(0,0,0,.18); padding: 10px; }
+
+/* ===== plans sur écran étroit (téléphone en hauteur, ou en travers) =====
+   - le panneau du haut (Plans, nom, PDF, fichiers, Tablette, aide, ⚙) est rangé dans le menu ☰ de la colonne bleue ;
+   - une petite barre reste en haut : nom du plan (ouvre le menu), état d'enregistrement, annuler / rétablir, zoom ;
+   - la barre du bas ne garde que les actions du dessin ;
+   - en travers : la colonne reste à gauche, ses icônes pivotent (--pivot-icones, 0deg pour ne pas pivoter). */
+.plan-mini { display: none; }
+.plan-haut .ic-engr { display: none; }
+@media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
+  /* petite barre du haut */
+  .plan-mini { display: flex; align-items: center; gap: 4px; padding: 2px 8px; padding-right: 50px; border-bottom: 1px solid var(--bord-doux, #e3e6ec); background: #fff; flex: none; }
+  .plan-page .plan-mini .btn { min-width: 0; min-height: 34px; padding: 0; justify-content: center; font-size: 17px; flex: 0 1 34px; overflow: hidden; }
+  .plan-mini-espace { flex: 1 1 auto; }
+  .plan-mini .lib-tact { display: none; }
+  .plan-mini-etat { flex: none; width: 22px; text-align: center; font-weight: 700; color: #6b7280; }
+  .plan-mini-etat.a-sauver { color: #dc2626; }
+  /* panneau du haut : caché, ouvert par le ☰ de la colonne bleue */
+  .plan-haut { display: none; }
+  body.menu-ouvert .plan-haut { display: flex; position: fixed; top: 48px; left: 52px; right: 8px; z-index: 60; padding: 10px; padding-right: 10px; max-height: calc(100dvh - 56px); overflow-y: auto;
+    background: var(--fond-carte, #fff); border: 1px solid var(--bord, #d6dbe4); border-radius: 10px; box-shadow: 0 6px 22px rgba(0,0,0,.28); }
+  body.plan-droitier.menu-ouvert .plan-haut { left: 8px; right: 52px; }
+  .plan-haut > input { flex: 1 1 100% !important; }
+  .plan-haut .doublon-mini { display: none !important; }
+  /* le ☰ de la colonne bleue ouvre ce panneau, pas la liste « Mes plans » */
+  body.plan-ouvert.menu-ouvert #nav { display: none !important; }
+  /* bouton ☰ du panneau → engrenage */
+  .plan-haut .ic-burger { display: none; }
+  .plan-haut .ic-engr { display: inline; }
+  /* barre du bas : annuler, rétablir et zoom sont en haut ; pictogrammes seuls */
+  .plan-page.tablette .plan-barre-tactile .doublon-haut { display: none; }
+  .plan-page.tablette .plan-barre-tactile .lib-tact { display: none; }
+  /* barre du bas plus petite (l'écran est étroit : le plan doit rester visible) */
+  .plan-page.tablette .plan-barre-tactile { gap: 3px; padding: 3px; bottom: 4px; border-radius: 10px; }
+  .plan-page.tablette .plan-barre-tactile { overflow: hidden; }
+  .plan-page.tablette .plan-barre-tactile .btn { min-height: 34px; min-width: 0; height: 34px; padding: 0 4px; font-size: 15px; flex: 0 1 36px; overflow: hidden; justify-content: center; }
+}
+/* en travers : la colonne bleue passe EN BAS de l'écran (elle reste au même endroit sur le téléphone : le bord qui était à gauche en hauteur
+   est en bas quand on tourne le téléphone), en une rangée ; réglage des boutons : --pivot-icones (0deg = droits ; -90deg ou 90deg = pivotés) */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --pivot-icones: 0deg; }
+  body, body.plan-droitier { flex-direction: column-reverse; }
+  main { height: auto; }
+  .plan-page { height: auto; }
+  body.gauche-repliee .barre-gauche { width: 100%; flex-direction: row; align-items: center; padding: 3px 6px; overflow-x: auto; overflow-y: hidden; position: relative; z-index: 40; }
+  body.gauche-repliee .marque { flex-direction: row; padding: 0; gap: 0; flex: none; }
+  body.gauche-repliee .pied-gauche { margin: 0 0 0 auto; padding: 0 0 0 6px; flex: none; }
+  .plan-outils-col.dans-gauche { display: flex; flex-direction: row; align-items: center; gap: 4px; padding: 0 0 0 8px; border: 0; overflow: visible; flex: none; }
+  .plan-outils-col.dans-gauche { flex: 1 1 0; min-width: 0; }
+  .plan-outils-col.dans-gauche .btn { flex: 0 1 34px; min-width: 0; width: auto; height: 34px; min-height: 34px; padding: 0; font-size: 16px; overflow: hidden; }
+  .plan-outils-col .btn, .barre-gauche .bouton-menu { transform: rotate(var(--pivot-icones, 0deg)); }
+  .barre-gauche .bouton-menu { padding: 4px 6px; }
+  body.menu-ouvert .plan-haut, body.plan-droitier.menu-ouvert .plan-haut { top: 8px; left: 56px; right: 8px; max-height: calc(100dvh - 16px); }
+  /* petites barres du plan : celle du haut passe à gauche, celle du bas à droite (le haut et le bas du téléphone en hauteur sont à gauche et à droite en travers) */
+  .plan-page { flex-direction: row; }
+  .plan-page > .plan-corps { flex: 1; min-width: 0; }
+  .plan-mini { overflow: hidden; min-height: 0; flex-direction: column; justify-content: flex-start; padding: 6px 4px; border-bottom: 0; border-right: 1px solid var(--bord-doux, #e3e6ec); width: 46px; }
+  .plan-mini .plan-mini-espace { display: none; }
+  .plan-mini-etat { order: 10; margin-top: 4px; }
+  .plan-page.tablette .plan-barre-tactile { left: auto; right: 6px; bottom: auto; top: 50%; transform: translateY(-50%); flex-direction: column; width: auto; max-width: none; max-height: calc(100% - 12px); overflow: hidden; }
+  .plan-page.tablette .plan-barre-tactile .btn { width: 34px; height: auto; min-height: 0; flex: 0 1 34px; padding: 0; justify-content: center; transform: rotate(var(--pivot-icones, 0deg)); }
+  .plan-page .plan-mini .btn { transform: rotate(var(--pivot-icones, 0deg)); width: 34px; height: auto; min-height: 0; flex: 0 1 34px; }
+  .plan-page.tablette .plan-barre-tactile .btn.bt-echap { font-size: 0; }
+  .plan-page.tablette .plan-barre-tactile .btn.bt-echap::before { content: "⎋"; font-size: 17px; }
+}
