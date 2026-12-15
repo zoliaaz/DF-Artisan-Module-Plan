@@ -2682,8 +2682,8 @@ async function ouvrirPlan(zone, id, arg) {
     PLANS_AUTONOMES ? null : h("button", { class: "btn petit", onclick: () => rattacher().catch(erreur) }, "Client, devis, adresse…"),
     h("span", { class: "espace" }),
     statut,
-    h("button", { class: "btn cache-tablette", title: "Ctrl+Z", onclick: annuler }, "↶"),
-    h("button", { class: "btn cache-tablette", title: "Ctrl+Y", onclick: retablir }, "↷"),
+    h("button", { class: "btn cache-tablette doublon-mini", title: "Ctrl+Z", onclick: annuler }, "↶"),
+    h("button", { class: "btn cache-tablette doublon-mini", title: "Ctrl+Y", onclick: retablir }, "↷"),
     h(
       "button",
       {
@@ -2803,7 +2803,8 @@ async function ouvrirPlan(zone, id, arg) {
           );
         },
       },
-      "☰"
+      h("span", { class: "ic-burger" }, "☰"),
+      h("span", { class: "ic-engr" }, "⚙")
     ),
     h(
       "button",
@@ -2834,6 +2835,12 @@ async function ouvrirPlan(zone, id, arg) {
       "Supprimer"
     )
   );
+
+  // (écran étroit : le panneau s'ouvre par le ☰ de la colonne bleue ; on le referme après une commande)
+  barreHaut.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (b && !b.classList.contains("bouton-menu-plan") && ecranEtroit()) document.body.classList.remove("menu-ouvert");
+  });
 
   /* -- options : ce plan, et tous les plans -- */
   const optionsPlan = () => {
@@ -17244,11 +17251,15 @@ ${parPiece || hors.length ? `<h2>Par pièce</h2><div class="pieces">${parPiece}$
   const btMaj = btT(
     "⇧ Maj",
     "Comme la touche Maj : Sélection — ajoute ou retire chaque objet touché (comme Ctrl+clic) ; Mur — angle libre, le mur peut pencher (plus d'aimant à 90° et 45°) ; Pièce — contour point par point.",
-    b => {
-      etat.tabMaj = !etat.tabMaj;
-      b.classList.toggle("actif", etat.tabMaj);
-    }
+    () => majBoutonsMaj(!etat.tabMaj),
+    "bt-maj doublon-haut"
   );
+  // (écran étroit : ⇧ Maj est dans la petite barre du haut, et caché en bas ; les deux exemplaires restent synchronisés)
+  const majBoutonsMaj = v => {
+    etat.tabMaj = v;
+    page.querySelectorAll(".bt-maj").forEach(b => b.classList.toggle("actif", v));
+  };
+  const btMajHaut = btT("⇧ Maj", btMaj.title, () => majBoutonsMaj(!etat.tabMaj), "bt-maj");
   const zoom = f => {
     const r = svg.getBoundingClientRect();
     const c = versMonde(r.left + r.width / 2, r.top + r.height / 2);
@@ -17260,8 +17271,8 @@ ${parPiece || hors.length ? `<h2>Par pièce</h2><div class="pieces">${parPiece}$
   const barreTactile = h(
     "div",
     { class: "plan-barre-tactile" },
-    btT("↶", "Annuler (Ctrl+Z)", () => annuler()),
-    btT("↷", "Rétablir (Ctrl+Y)", () => retablir()),
+    btT("↶", "Annuler (Ctrl+Z)", () => annuler(), "doublon-haut"),
+    btT("↷", "Rétablir (Ctrl+Y)", () => retablir(), "doublon-haut"),
     btVue,
     btMaj,
     btT("✓ Terminer", "Finir la pièce dessinée point par point, ou la suite de murs (comme Entrée ou le clic droit)", () => {
@@ -17274,11 +17285,34 @@ ${parPiece || hors.length ? `<h2>Par pièce</h2><div class="pieces">${parPiece}$
     }),
     btT("⟳ Pivoter", "Tourner les symboles choisis d'un quart de tour (touche R)", () => touche("r")),
     btT("🗑 Supprimer", "Supprimer ce qui est choisi (touche Suppr)", () => touche("Delete")),
-    btT("Échap", "Quitter l'outil en cours et revenir à la sélection (touche Échap)", () => touche("Escape")),
-    btT("＋", "Zoomer", () => zoom(1.3)),
-    btT("－", "Dézoomer", () => zoom(1 / 1.3))
+    btT("Échap", "Quitter l'outil en cours et revenir à la sélection (touche Échap)", () => touche("Escape"), "bt-echap"),
+    btT("＋", "Zoomer", () => zoom(1.3), "doublon-haut"),
+    btT("－", "Dézoomer", () => zoom(1 / 1.3), "doublon-haut")
   ); // (plein écran : bouton ⛶ de la colonne de gauche)
   cadre.append(barreTactile);
+  /* écran étroit : petite barre en haut (état d'enregistrement, annuler / rétablir, zoom) ;
+     le reste du panneau du haut est dans le menu ☰ de la colonne bleue, et la barre du bas garde les actions du dessin */
+  const miniEtat = h("span", { class: "plan-mini-etat" });
+  const majMiniEtat = () => {
+    const t = statut.textContent || "";
+    miniEtat.textContent = /^Enregistré/.test(t) ? "✓" : /^Non/.test(t) ? "!" : t ? "…" : "";
+    miniEtat.title = t;
+    miniEtat.classList.toggle("a-sauver", /^Non/.test(t));
+  };
+  majMiniEtat();
+  new MutationObserver(majMiniEtat).observe(statut, { childList: true, characterData: true, subtree: true });
+  const barreMini = h(
+    "div",
+    { class: "plan-mini" },
+    miniEtat,
+    h("span", { class: "plan-mini-espace" }),
+    btMajHaut,
+    btT("↶", "Annuler (Ctrl+Z)", () => annuler()),
+    btT("↷", "Rétablir (Ctrl+Y)", () => retablir()),
+    btT("－", "Dézoomer", () => zoom(1 / 1.3)),
+    btT("＋", "Zoomer", () => zoom(1.3))
+  );
+  page.insertBefore(barreMini, barreHaut);
   // une seule ligne : pictogrammes seuls si le plan est étroit (colonnes affichées, tablette en hauteur)
   new ResizeObserver(() => {
     barreTactile.classList.toggle("etroit", cadre.clientWidth < 820);
@@ -17290,12 +17324,13 @@ ${parPiece || hors.length ? `<h2>Par pièce</h2><div class="pieces">${parPiece}$
   const majColonneOutils = () => {
     if (!page.isConnected) {
       colonneOutils.remove();
-      document.body.classList.remove("plan-tablette", "plan-droitier");
+      document.body.classList.remove("plan-tablette", "plan-droitier", "plan-ouvert");
       majBoutonReplier();
       obsCorps.disconnect();
       obsGauche.disconnect();
       return;
     }
+    document.body.classList.add("plan-ouvert");
     document.body.classList.toggle("plan-tablette", !!etat.tablette); // (messages en haut : le bas est pris par la barre tactile)
     // (droitier : colonne bleue et boutons d'outils à droite ; symboles et panneau des circuits restent à leur place)
     document.body.classList.toggle("plan-droitier", !!etat.tablette && mainDroite());
@@ -17361,7 +17396,7 @@ ${parPiece || hors.length ? `<h2>Par pièce</h2><div class="pieces">${parPiece}$
     if (!etat.tablette) {
       etat.tabVue = etat.tabMaj = false;
       btVue.classList.remove("actif");
-      btMaj.classList.remove("actif");
+      majBoutonsMaj(false);
     }
     const b = page.querySelector(".bouton-tablette");
     if (b) b.classList.toggle("actif", etat.tablette);

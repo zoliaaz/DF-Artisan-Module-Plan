@@ -241,6 +241,10 @@ function centimes(x) {
 function arrondi(x) {
   return centimes(x) / 100;
 }
+/** écran étroit (téléphone en hauteur, ou en travers) : mêmes critères que le @media « écran étroit » de style.css */
+function ecranEtroit() {
+  return window.matchMedia("(max-width: 600px), (max-height: 500px) and (orientation: landscape)").matches;
+}
 /** colonne réduite : les menus en icônes s'il y a la place (sinon le bouton ☰, qui les ouvre en liste) */
 function majNavIcones() {
   const barre = document.querySelector(".barre-gauche");
@@ -1135,9 +1139,9 @@ document.querySelectorAll("#nav button[data-section]").forEach(b =>
 (() => {
   const lire = () => {
     try {
-      return localStorage.getItem("batidevis_gauche") === "repliee";
+      return localStorage.getItem("batidevis_gauche") === "repliee" || ecranEtroit();
     } catch (e) {
-      return false;
+      return ecranEtroit();
     }
   };
   const ecrire = v => {
@@ -1160,9 +1164,11 @@ document.querySelectorAll("#nav button[data-section]").forEach(b =>
     e.stopPropagation();
     document.body.classList.toggle("menu-ouvert");
   });
-  document.addEventListener("mousedown", e => {
-    if (!e.target.closest(".barre-gauche")) document.body.classList.remove("menu-ouvert");
-  });
+  // (écran étroit : le panneau du haut du plan et sa barre font partie du menu ; pointerdown : le plan n'envoie pas toujours mousedown au doigt)
+  const fermerMenu = e => {
+    if (!e.target.closest(".barre-gauche, .plan-haut, .plan-mini")) document.body.classList.remove("menu-ouvert");
+  };
+  ["mousedown", "pointerdown"].forEach(t => document.addEventListener(t, fermerMenu, true));
 })();
 // « + Nouveau » en face de chaque menu
 document.querySelectorAll("#nav .nav-plus").forEach(b =>
